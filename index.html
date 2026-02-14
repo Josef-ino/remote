@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PPT Ovladač</title>
+    <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; background: #222; color: white; }
+        button { width: 100%; height: 150px; font-size: 50px; margin: 10px 0; border: none; border-radius: 10px; cursor: pointer; }
+        #next { background: #4CAF50; color: white; }
+        #prev { background: #f44336; color: white; }
+        input { font-size: 20px; padding: 10px; width: 80%; }
+    </style>
+</head>
+<body>
+    <h2>Ovladač</h2>
+    <input type="text" id="connId" placeholder="Zadejte ID z PC">
+    <button onclick="connect()">Připojit</button>
+    <br><br>
+    <button id="next" onclick="send('next')">VPŘED</button>
+    <button id="prev" onclick="send('prev')">ZPĚT</button>
+    <p id="status">Odpojeno</p>
+
+    <script>
+        var peer = new Peer(); 
+        var conn;
+
+        function connect() {
+            var destId = document.getElementById("connId").value;
+            conn = peer.connect(destId);
+            conn.on('open', function() {
+                document.getElementById("status").innerText = "Připojeno k PC!";
+            });
+        }
+
+        function send(cmd) {
+            if (conn) conn.send(cmd);
+        }
+    </script>
+</body>
+</html>
