@@ -2,38 +2,54 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Domácí Ovladač</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNIVERZÁLNÍ OVLADAČ</title>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
-        body { background: #111; color: white; display: flex; flex-direction: column; height: 100vh; margin: 0; font-family: sans-serif; }
-        button { flex: 1; font-size: 50px; border: none; color: white; margin: 5px; border-radius: 10px; }
-        #next { background: green; }
-        #prev { background: red; height: 30%; }
-        #status { text-align: center; padding: 10px; font-size: 14px; color: #888; }
+        body { background: #222; color: white; font-family: sans-serif; text-align: center; padding-top: 50px; }
+        input { font-size: 25px; padding: 10px; width: 80%; text-align: center; }
+        button { font-size: 25px; padding: 15px; margin: 10px; width: 90%; cursor: pointer; border: none; border-radius: 10px;}
+        #btn-connect { background: #3498db; color: white; }
+        #btn-next { background: #2ecc71; height: 150px; font-size: 40px; display: none; }
+        #btn-prev { background: #e74c3c; height: 80px; display: none; }
+        .visible { display: block !important; }
     </style>
 </head>
 <body>
-    <div id="status">Připojuji se k PC...</div>
-    <button id="next" onclick="send('next')">VPŘED</button>
-    <button id="prev" onclick="send('prev')">ZPĚT</button>
+    <h1>Zadej ID z PC:</h1>
+    <input type="text" id="target-id" placeholder="např. skola-1234">
+    <br>
+    <button id="btn-connect" onclick="connect()">PŘIPOJIT SE</button>
+    <h3 id="status">Odpojeno</h3>
+
+    <button id="btn-next" class="btn-control" onclick="send('next')">DALŠÍ ⮕</button>
+    <button id="btn-prev" class="btn-control" onclick="send('prev')">⬅ ZPĚT</button>
+
     <script>
         const peer = new Peer(); 
         let conn;
 
-        // Automaticky se připojíme k ID "pc-doma"
-        setTimeout(() => {
-            conn = peer.connect("pc-doma");
-            conn.on('open', () => { 
-                document.getElementById('status').innerText = "🟢 PŘIPOJENO!"; 
-                document.getElementById('status').style.color = "lime";
+        function connect() {
+            var id = document.getElementById('target-id').value;
+            if(!id) return alert("Zadej ID!");
+            
+            document.getElementById('status').innerText = "Připojuji se...";
+            
+            conn = peer.connect(id);
+            
+            conn.on('open', () => {
+                document.getElementById('status').innerText = "🟢 PŘIPOJENO!";
+                document.getElementById('btn-connect').style.display = 'none';
+                document.getElementById('target-id').style.display = 'none';
+                document.getElementById('btn-next').style.display = 'block';
+                document.getElementById('btn-prev').style.display = 'block';
             });
+            
             conn.on('error', (err) => alert("Chyba: " + err));
-        }, 2000); // Počkáme 2 sekundy na inicializaci
+        }
 
         function send(cmd) {
-            if(conn && conn.open) conn.send(cmd);
-            else alert("Nejste připojeni! Zkuste obnovit stránku.");
+            if(conn) conn.send(cmd);
         }
     </script>
 </body>
